@@ -66,7 +66,8 @@ python3 <skill>/scripts/decide.py privacy leads.decisions.json \
 ```
 
 This writes `privacy.<provider>` with the date and the provider's endpoint.
-Each provider needs its own entry; fallbacks without one are skipped. A new
+Each provider needs its own confirmed entry; a fallback without one, or with one given for
+another endpoint, is skipped. A new
 provider, or a provider whose endpoint changed (for example through the
 setup's `providers` block), means a new check: the script refuses until then.
 

@@ -379,6 +379,28 @@ class EvaluateTest(unittest.TestCase):
         self.assertIn("privacy", str(cm.exception))
         self.assertEqual(self.fake.calls("/b"), [])
 
+    def test_fallback_hop_with_unconfirmed_privacy_entry_skipped(self):
+        # an entry that exists but was never confirmed is not a confirmation
+        self.setup["privacy"]["b"] = {}
+        self.fake.script["/a"] = [(429, {"error": "rate"})]
+        self.fake.script["/b"] = [(200, good_answer())]
+        with self.assertRaises(decide.DecisionError) as cm, mock.patch.object(decide, "_sleep"):
+            self.ev()
+        self.assertEqual(cm.exception.kind, "fallback")
+        self.assertIn("b: skipped, no privacy confirmation", str(cm.exception))
+        self.assertEqual(self.fake.calls("/b"), [])
+
+    def test_fallback_hop_confirmed_for_another_endpoint_skipped(self):
+        # confirmed, but for a different address than the hop would send to
+        self.setup["privacy"]["b"]["endpoint"] = "https://elsewhere.example/v1/systemone"
+        self.fake.script["/a"] = [(429, {"error": "rate"})]
+        self.fake.script["/b"] = [(200, good_answer())]
+        with self.assertRaises(decide.DecisionError) as cm, mock.patch.object(decide, "_sleep"):
+            self.ev()
+        self.assertEqual(cm.exception.kind, "fallback")
+        self.assertIn("b: skipped, privacy confirmation is for another endpoint", str(cm.exception))
+        self.assertEqual(self.fake.calls("/b"), [])
+
     def test_fallback_must_share_family(self):
         self.setup["fallbacks"] = [{"provider": "b", "model": "pplx-decider-latest"}]
         with self.assertRaises(decide.DecisionError) as cm:

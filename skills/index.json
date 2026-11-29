@@ -18,7 +18,7 @@
     },
     {
       "name": "decisions",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "files": [
         "SKILL.md",
         "evals/baseline-2026-11.md",
