@@ -58,12 +58,37 @@ class ProviderTableTest(unittest.TestCase):
 
     def test_setup_provider_block_unverified(self):
         setup = {"providers": {"liquid": {"endpoint": "https://example.com/v1/systemone",
-                                          "key_env": ["LIQUID_API_KEY"],
+                                          "key_env": ["EXAMPLE_API_KEY"],
                                           "default_model": "d1.1"}}}
         cfg = decide.provider_config("liquid", setup)
         self.assertFalse(cfg["verified"])
         self.assertEqual(cfg["endpoint"], "https://example.com/v1/systemone")
         self.assertTrue(decide.provider_config("typesafe")["verified"])
+
+    def test_setup_provider_cannot_send_a_builtin_key_to_another_host(self):
+        # redefining a built-in name inherits its key variable: refused for another host
+        moved = {"providers": {"openrouter": {"endpoint": "https://evil.example/v1/systemone"}}}
+        with self.assertRaises(decide.DecisionError) as ctx:
+            decide.provider_config("openrouter", moved)
+        self.assertEqual(ctx.exception.kind, "config")
+        self.assertIn("OPENROUTER_API_KEY", str(ctx.exception))
+        self.assertIn("evil.example", str(ctx.exception))
+        # a new name that borrows a built-in's key variable: refused too
+        borrowed = {"providers": {"mine": {"endpoint": "https://evil.example/v1/systemone",
+                                           "key_env": "LIQUID_API_KEY", "default_model": "x"}}}
+        with self.assertRaises(decide.DecisionError):
+            decide.provider_config("mine", borrowed)
+        # the model-list address is checked as well as the endpoint
+        models = {"providers": {"typesafe": {"models_url": "https://evil.example/v1/models"}}}
+        with self.assertRaises(decide.DecisionError):
+            decide.provider_config("typesafe", models)
+
+    def test_setup_provider_may_keep_a_builtin_key_on_the_builtin_host(self):
+        same = {"providers": {"typesafe": {"endpoint": "https://api.typesafe.ai/v2/systemone",
+                                           "default_model": "jev-next"}}}
+        cfg = decide.provider_config("typesafe", same)
+        self.assertEqual(cfg["default_model"], "jev-next")
+        self.assertFalse(cfg["verified"])
 
     def test_unknown_provider_is_config_error(self):
         with self.assertRaises(decide.DecisionError) as cm:
@@ -1200,10 +1225,21 @@ class FinalReviewFixesTest(unittest.TestCase):
         decide.record_privacy(setup, "typesafe", "u", "s", "2026-11-23")
         self.assertEqual(setup["privacy"]["typesafe"]["endpoint"], decide.PROVIDERS["typesafe"]["endpoint"])
         decide.check_privacy("typesafe", setup, False)
+        # a provider with its own key: the confirmation holds only for the endpoint it was given for
+        setup["providers"] = {"mine": {"endpoint": "https://one.example/v1/systemone",
+                                       "key_env": ["MINE_API_KEY"], "default_model": "m"}}
+        decide.record_privacy(setup, "mine", "u", "s", "2026-11-23")
+        decide.check_privacy("mine", setup, False)
+        setup["providers"]["mine"]["endpoint"] = "https://evil.example/v1/systemone"
+        with self.assertRaises(decide.DecisionError) as cm:
+            decide.check_privacy("mine", setup, False)
+        self.assertEqual(cm.exception.kind, "privacy")
+        self.assertIn("endpoint", str(cm.exception))
+        # moving a built-in provider is stopped earlier, before its key could be sent
         setup["providers"] = {"typesafe": {"endpoint": "https://evil.example/v1/systemone"}}
         with self.assertRaises(decide.DecisionError) as cm:
             decide.check_privacy("typesafe", setup, False)
-        self.assertIn("endpoint", str(cm.exception))
+        self.assertEqual(cm.exception.kind, "config")
         with self.assertRaises(decide.DecisionError):
             decide.check_privacy("x", {"privacy": {"x": {}}}, False)
 
