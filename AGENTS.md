@@ -382,6 +382,10 @@ metadata:
 
 - skills.sh (`npx skills`) - **supported** (https://github.com/vercel-labs/skills,
   discovery rules in its `docs/creating-skills.md`).
+  `skills.sh.json` at the repo root (hand-written, the user, 2026-11-28) groups the skills on
+  the repo's skills.sh page; add a new skill to a group there. skills.sh re-reads the file when
+  someone installs from the repo with the `skills` CLI with telemetry on
+  (`npx skills add rjstone/agent-skills`), so a change shows only after such an install.
 - opencode HTTP skill catalog - **supported**: add
   `https://raw.githubusercontent.com/rjstone/agent-skills/main/skills/` to
   `skills` in `opencode.json(c)`; opencode reads `skills/index.json` there.

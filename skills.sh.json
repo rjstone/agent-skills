@@ -1,0 +1,33 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Agent tooling",
+      "description": "Running, checking and wiring up agents and models.",
+      "skills": [
+        "sandboxing",
+        "decisions",
+        "provider-onboarding",
+        "skillspector-install",
+        "timestamp"
+      ]
+    },
+    {
+      "title": "Python desktop and games",
+      "description": "Thonny, Tk and Pygame Turbo.",
+      "skills": [
+        "pygameturbo",
+        "thonny-plugin",
+        "capturing-tk-screenshots-headless"
+      ]
+    },
+    {
+      "title": "Explaining",
+      "description": "Teaching a concept through a story.",
+      "skills": [
+        "concept-parable"
+      ]
+    }
+  ]
+}
