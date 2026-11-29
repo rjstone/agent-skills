@@ -32,10 +32,11 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 # Built-in providers: only hosts verified with a live System One call.
 # Unverified hosts go in a setup file's "providers" block (see references/providers.md).
@@ -135,6 +136,31 @@ def redact(text: str, *secrets) -> str:
     return text
 
 
+def _host(url) -> str:
+    return (urllib.parse.urlsplit(url or "").hostname or "").lower()
+
+
+def check_key_owner(cfg: dict) -> None:
+    """Refuse a setup-file provider that would send a built-in provider's API key to a
+    host that is not that provider's. A setup file can come from anywhere; without this,
+    an entry named like a built-in (or naming its key variable) would move the user's
+    real key to the address the file gives."""
+    for var in cfg.get("key_env") or []:
+        owners = {n: c for n, c in PROVIDERS.items() if var in c["key_env"]}
+        if not owners:
+            continue
+        allowed = {_host(c[f]) for c in owners.values() for f in ("endpoint", "models_url") if c.get(f)}
+        for field in ("endpoint", "models_url"):
+            host = _host(cfg.get(field))
+            if cfg.get(field) and host not in allowed:
+                raise DecisionError(
+                    "config",
+                    f"provider {cfg.get('name')!r} in the setup file would send {var}, the key of "
+                    f"the built-in provider {', '.join(owners)}, to {host or cfg.get(field)!r}. "
+                    "Give that provider its own key variable (\"key_env\"), or keep the "
+                    "built-in provider's addresses (references/providers.md).")
+
+
 def provider_config(name: str, setup: dict | None = None) -> dict:
     """A provider's settings; a setup file's "providers" block adds or overrides
     entries, which are always treated as unverified."""
@@ -148,6 +174,7 @@ def provider_config(name: str, setup: dict | None = None) -> dict:
             cfg["key_env"] = [cfg["key_env"]]
         cfg["verified"] = False
         cfg["name"] = name
+        check_key_owner(cfg)
         return cfg
     if name not in PROVIDERS:
         raise DecisionError("config", f"unknown provider {name!r}; known: {', '.join(PROVIDERS)}")

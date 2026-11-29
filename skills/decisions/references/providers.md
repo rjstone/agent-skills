@@ -79,6 +79,12 @@ automatically), for example:
 }
 ```
 
+Give each added provider its own key variable. `decide.py` refuses a `providers` entry that
+would send a built-in provider's key (`OPENROUTER_API_KEY`, `TYPESAFE_AI_API_KEY`, ...) to a
+host that is not that provider's, whether the entry reuses a built-in name with another address
+or names the variable in `key_env`. A setup file from someone else can therefore not redirect a
+key you already have set.
+
 Tested live 2026-11-23 but not built in (a small provider; `super-decider`
 is experimental): ASI Cloud, `https://inference.asicloud.cudos.org/v1/systemone`,
 model `super-decider` (answers noul and choice), key env var unconfirmed
