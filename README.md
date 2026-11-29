@@ -1,5 +1,7 @@
 # agent-skills
 
+[![skills.sh](https://skills.sh/b/rjstone/agent-skills)](https://skills.sh/rjstone/agent-skills)
+
 Agent skills for coding agents (Claude Code, opencode, Codex, Cursor and others).
 
 Every attempt has been made at keeping these skills well-behaved, including scanning
