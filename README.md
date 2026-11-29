@@ -1,6 +1,12 @@
 # agent-skills
 
+[![version](https://raw.githubusercontent.com/rjstone/agent-skills/badges/version.svg)](https://github.com/rjstone/agent-skills/tags)
+[![skills](https://raw.githubusercontent.com/rjstone/agent-skills/badges/skills.svg)](https://github.com/rjstone/agent-skills/tree/main/skills)
 [![skills.sh](https://skills.sh/b/rjstone/agent-skills)](https://skills.sh/rjstone/agent-skills)
+[![check](https://raw.githubusercontent.com/rjstone/agent-skills/badges/check.svg)](https://github.com/rjstone/agent-skills/actions/workflows/ci.yml)
+![tests](https://raw.githubusercontent.com/rjstone/agent-skills/badges/tests.svg)
+[![SkillSpector](https://raw.githubusercontent.com/rjstone/agent-skills/badges/skillspector.svg)](https://github.com/rjstone/agent-skills/actions/workflows/skillspector.yml)
+![license](https://raw.githubusercontent.com/rjstone/agent-skills/badges/license.svg)
 
 Agent skills for coding agents (Claude Code, opencode, Codex, Cursor and others).
 

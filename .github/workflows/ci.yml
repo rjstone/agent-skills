@@ -20,6 +20,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      badge-spec: ${{ steps.spec.outputs.spec }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,14 +53,20 @@ jobs:
           echo "Comparing $base..HEAD (versions against $vbase)"
           python3 scripts/ci_changed_skills.py --base "$base" --version-base "$vbase" --check-versions
 
+      # Both test steps also write their output to a log: the badge step counts from it.
       - name: Repo-wide safety scan (always; fast)
-        run: python3 -m unittest tests.test_public_safety -v
+        run: |
+          set -o pipefail
+          python3 -m unittest tests.test_public_safety -v 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
 
+      # A push to main tests every skill, so the tests badge shows the whole suite.
       - name: Unit tests for the chosen skills
-        if: steps.pick.outputs.any == 'true'
+        if: steps.pick.outputs.any == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         env:
-          SKILLS: ${{ steps.pick.outputs.skills }}
-        run: python3 -m unittest discover -s tests -v
+          SKILLS: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && 'all' || steps.pick.outputs.skills }}
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s tests -v 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.pick.outputs.any == 'true'
@@ -87,6 +95,33 @@ jobs:
             fi
           done
           exit $missing
+
+      - name: Badge lines
+        id: spec
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+        run: |
+          delim="SPEC_$(openssl rand -hex 16)"
+          {
+            echo "spec<<$delim"
+            python3 scripts/badge_spec.py --status "$STATUS" --log "$RUNNER_TEMP/tests.log"
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
+
+  # Publish the README badges (version, skills, check, tests, license) on the orphan branch
+  # "badges", through rjstone/plugin-ci's reusable badges workflow. Only for pushes to main,
+  # whatever the test job's result. keep-others: the SkillSpector workflow publishes its own
+  # badge on the same branch.
+  badges:
+    needs: test
+    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.badge-spec != '' }}
+    permissions:
+      contents: write
+    uses: rjstone/plugin-ci/.github/workflows/badges.yml@main
+    with:
+      spec: ${{ needs.test.outputs.badge-spec }}
+      keep-others: true
 
   skills-index:
     # Keep skills/index.json (the opencode HTTP skill catalog, served from

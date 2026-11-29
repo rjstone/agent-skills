@@ -34,6 +34,8 @@ jobs:
       security-events: write  # upload-sarif
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      badge-spec: ${{ steps.spec.outputs.spec }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -68,3 +70,29 @@ jobs:
           echo "::error::SkillSpector gate failed (exit $CODE): see the scan step's log and summary."
           echo "Fix the finding, or accept it with a reason in .skillspector/<skill>.yaml."
           exit 1
+
+      - name: Badge line
+        id: spec
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+        run: |
+          case "$STATUS" in
+            success) message=passing; color=brightgreen ;;
+            failure) message=failing; color=red ;;
+            *) message=${STATUS//[^a-z]/}; color=lightgrey ;;
+          esac
+          echo "spec=skillspector|SkillSpector|${message:-unknown}|$color|nvidia" >> "$GITHUB_OUTPUT"
+
+  # Publish the SkillSpector badge on the orphan branch "badges" (rjstone/plugin-ci's reusable
+  # badges workflow): for runs on main that are not pull requests, whatever the scan's result.
+  # keep-others: ci.yml publishes the other badges on the same branch.
+  badges:
+    needs: skillspector
+    if: ${{ always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.skillspector.outputs.badge-spec != '' }}
+    permissions:
+      contents: write
+    uses: rjstone/plugin-ci/.github/workflows/badges.yml@main
+    with:
+      spec: ${{ needs.skillspector.outputs.badge-spec }}
+      keep-others: true

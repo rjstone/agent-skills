@@ -97,6 +97,18 @@ vendors' plugin formats):
   unit tests and the skills CLI check (`npx skills add . --list`) only for
   the selected skills (`SKILLS=<list>`; unset locally = all). No network in
   the tests.
+- README badges (the user, 2026-11-28): generated in CI and served from the orphan branch
+  `badges` (`https://raw.githubusercontent.com/rjstone/agent-skills/badges/<name>.svg`), in the
+  order version, skills, check, tests, SkillSpector, license. A badge service is used only for
+  a figure that only the service has (the skills.sh install count). `scripts/badge_spec.py`
+  prints the lines (version = the newest `vX.Y.Z` tag, "unreleased" until there is one; skills
+  = the count of `skills/*/SKILL.md`; tests = summed from the unittest log) and `ci.yml`'s
+  `badges` job hands them to `rjstone/plugin-ci`'s reusable `badges.yml` (called at `@main`,
+  the same owner; it renders with a locked badge-maker under a read-only token and pushes from a
+  job that runs only git). `skillspector.yml` publishes its own badge the same way; both pass
+  `keep-others: true` so neither removes the other's files. Only runs on `main` that are not
+  pull requests publish. A push to `main` runs every skill's tests, so the tests badge shows
+  the whole suite.
 - `.github/workflows/bandit.yml` - Bandit security scan, uploaded as SARIF to
   the Security tab: the code with all checks, `tests/` without B105/B603
   (false positives there; the user, 2026-11-18). The header has the same
