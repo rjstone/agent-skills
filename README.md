@@ -1,6 +1,5 @@
 # agent-skills
 
-[![version](https://raw.githubusercontent.com/rjstone/agent-skills/badges/version.svg)](https://github.com/rjstone/agent-skills/tags)
 [![skills](https://raw.githubusercontent.com/rjstone/agent-skills/badges/skills.svg)](https://github.com/rjstone/agent-skills/tree/main/skills)
 [![skills.sh](https://skills.sh/b/rjstone/agent-skills)](https://skills.sh/rjstone/agent-skills)
 [![check](https://raw.githubusercontent.com/rjstone/agent-skills/badges/check.svg)](https://github.com/rjstone/agent-skills/actions/workflows/ci.yml)
