@@ -53,11 +53,12 @@ jobs:
           echo "Comparing $base..HEAD (versions against $vbase)"
           python3 scripts/ci_changed_skills.py --base "$base" --version-base "$vbase" --check-versions
 
-      # Both test steps also write their output to a log: the badge step counts from it.
+      # Both test steps also write their output to a log: the badge step counts the tests from
+      # the suite's log, or from this one when the suite did not run (the suite includes it).
       - name: Repo-wide safety scan (always; fast)
         run: |
           set -o pipefail
-          python3 -m unittest tests.test_public_safety -v 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
+          python3 -m unittest tests.test_public_safety -v 2>&1 | tee "$RUNNER_TEMP/safety.log"
 
       # A push to main tests every skill, so the tests badge shows the whole suite.
       - name: Unit tests for the chosen skills
@@ -66,7 +67,7 @@ jobs:
           SKILLS: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') && 'all' || steps.pick.outputs.skills }}
         run: |
           set -o pipefail
-          python3 -m unittest discover -s tests -v 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
+          python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/tests.log"
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         if: steps.pick.outputs.any == 'true'
@@ -105,7 +106,9 @@ jobs:
           delim="SPEC_$(openssl rand -hex 16)"
           {
             echo "spec<<$delim"
-            python3 scripts/badge_spec.py --status "$STATUS" --log "$RUNNER_TEMP/tests.log"
+            log="$RUNNER_TEMP/tests.log"
+            if [ ! -f "$log" ]; then log="$RUNNER_TEMP/safety.log"; fi
+            python3 scripts/badge_spec.py --status "$STATUS" --log "$log"
             echo "$delim"
           } >> "$GITHUB_OUTPUT"
 

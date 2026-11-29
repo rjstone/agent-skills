@@ -37,7 +37,6 @@ class Lines(unittest.TestCase):
     def test_order_and_values_without_a_tag(self):
         got = badge_spec.lines("success", OK_LOG, self.repo())
         self.assertEqual(got, [
-            "version|version|unreleased|lightgrey",
             "skills|skills|2|blue",
             "check|check|passing|brightgreen|githubactions",
             "tests|tests|305 passed|brightgreen",

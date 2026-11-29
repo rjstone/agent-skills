@@ -99,9 +99,10 @@ vendors' plugin formats):
   the tests.
 - README badges (the user, 2026-11-28): generated in CI and served from the orphan branch
   `badges` (`https://raw.githubusercontent.com/rjstone/agent-skills/badges/<name>.svg`), in the
-  order version, skills, check, tests, SkillSpector, license. A badge service is used only for
+  order version (once there is a release), skills, check, tests, SkillSpector, license. A badge service is used only for
   a figure that only the service has (the skills.sh install count). `scripts/badge_spec.py`
-  prints the lines (version = the newest `vX.Y.Z` tag, "unreleased" until there is one; skills
+  prints the lines (version = the newest `vX.Y.Z` tag, and no version badge until there is one:
+  the README has no version badge yet, the user, 2026-11-28; skills
   = the count of `skills/*/SKILL.md`; tests = summed from the unittest log) and `ci.yml`'s
   `badges` job hands them to `rjstone/plugin-ci`'s reusable `badges.yml` (called at `@main`,
   the same owner; it renders with a locked badge-maker under a read-only token and pushes from a

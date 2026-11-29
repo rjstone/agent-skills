@@ -10,7 +10,7 @@ One badge per line: name|label|message|color, with an optional |logo.
 up, and skipped tests count as neither passed nor failed. Without a log, or with no summary in
 it, there is no tests badge.
 
-version: the newest vX.Y.Z git tag, or "unreleased" while there is none.
+version: the newest vX.Y.Z git tag; no version badge while there is none.
 skills: the number of skills/<name>/SKILL.md files.
 license: from the first line of LICENSE.
 """
@@ -62,7 +62,7 @@ def license_name(root=ROOT):
 
 def lines(status, log_text, root=ROOT):
     tag = latest_tag(root)
-    out = [f"version|version|{tag}|blue" if tag else "version|version|unreleased|lightgrey"]
+    out = [f"version|version|{tag}|blue"] if tag else []
     out.append(f"skills|skills|{len(list((root / 'skills').glob('*/SKILL.md')))}|blue")
     if status == "success":
         out.append("check|check|passing|brightgreen|githubactions")
