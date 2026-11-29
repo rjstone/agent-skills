@@ -36,7 +36,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 # Built-in providers: only hosts verified with a live System One call.
 # Unverified hosts go in a setup file's "providers" block (see references/providers.md).
@@ -367,9 +367,16 @@ def evaluate(state, questions: dict, *, provider: str | None = None, model: str 
     check_privacy(hops[0][0], setup or None, test_data)
     failed = []
     for i, (name, m) in enumerate(hops):
-        if i and not test_data and name not in (setup.get("privacy") or {}):
-            failed.append(f"{name}: skipped, no privacy confirmation")
-            continue
+        if i:
+            # a fallback hop gets the same privacy check as the first one: confirmed, and
+            # for the endpoint it would send to (an entry merely being present is not enough)
+            try:
+                check_privacy(name, setup, test_data)
+            except DecisionError as e:
+                why = ("privacy confirmation is for another endpoint"
+                       if "was given for endpoint" in str(e) else "no privacy confirmation")
+                failed.append(f"{name}: skipped, {why}")
+                continue
         cfg = provider_config(name, setup)
         key = api_key(cfg)
         if cfg.get("key_env") and not key:
