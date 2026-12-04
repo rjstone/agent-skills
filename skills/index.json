@@ -40,6 +40,25 @@
       ]
     },
     {
+      "name": "fast-agent",
+      "version": "0.1.0",
+      "files": [
+        "SKILL.md",
+        "references/docs-map.md",
+        "references/providers.md",
+        "references/python-api.md",
+        "references/quirks.md",
+        "references/reasoning-models.md",
+        "references/sandboxing.md",
+        "references/setup.md",
+        "scripts/bwrap_env.py",
+        "scripts/extra_models.py",
+        "scripts/fa.py",
+        "scripts/model-overlays/reasoning-example.yaml",
+        "scripts/test_bwrap_env.py"
+      ]
+    },
+    {
       "name": "provider-onboarding",
       "version": "0.6.0",
       "files": [
