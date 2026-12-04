@@ -1,0 +1,22 @@
+# SkillSpector baseline for skills/fast-agent (accepted findings).
+# Used by scripts/skillspector_ci.py (CI: .github/workflows/skillspector.yml).
+# Glob rules match rule id, a path relative to the skill folder, and an
+# optional message glob (the finding text). Every rule needs a reason.
+# Accept only findings you checked in context; scope AE1 (coverage gap)
+# rules to one file so a new gap still fails CI. Format: upstream
+# docs/SUPPRESSION.md.
+version: 2
+rules:
+  - id: "AE1"
+    path: "SKILL.md"
+    message: "*scripts/bwrap_env.py (partial)*"
+    reason: "Coverage gap: the tool-misuse parser can't resolve the \"$1\" argument of the sandboxed rm in BwrapEnvironment.remove (the path is passed as argv inside bwrap by design); scanner limit, not a finding"
+  - id: "PE3"
+    path: "scripts/test_bwrap_env.py"
+    reason: "Escape tests: they try to reach /etc/passwd, /root and /home from inside the sandbox and pass only when that fails"
+  - id: "PE3"
+    path: "references/sandboxing.md"
+    reason: "Describes the symlink-escape test (leak -> /etc/passwd) that the sandbox blocks; nothing reads the file"
+  - id: "PE3"
+    path: "references/setup.md"
+    reason: "Says fast-agent.secrets.yaml can hold keys and must stay out of version control; nothing reads it"
