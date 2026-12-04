@@ -1,0 +1,18 @@
+# Model overlay for a reasoning model on an OpenAI-compatible endpoint (fast-agent >= 0.10.64).
+# Copy to <workspace>/.fast-agent/model-overlays/<name>.yaml and use `<name>` as the model string.
+# Every value below is an example: replace the endpoint, model id, key variable and limits.
+name: my-reasoner                         # the model string agents and `fast-agent go --model` use
+provider: generic
+model: my-reasoner-v1                     # the id the server expects
+profile: deepseek-ai/deepseek-v4-flash-0731   # built-in entry to copy settings from: its reasoning mode
+                                          # ("reasoning_content") makes fast-agent echo earlier reasoning
+connection:
+  base_url: "https://api.example.com/v1"
+  auth: env
+  api_key_env: MY_REASONER_API_KEY        # the key stays in the environment, never in this file
+  reasoning_field: reasoning_effort       # request field for the effort below
+defaults:
+  reasoning: high                         # sent as reasoning_effort on every request
+metadata:
+  context_window: 131072                  # overrides the profile's limits
+  max_output_tokens: 32768

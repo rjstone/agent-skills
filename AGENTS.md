@@ -255,6 +255,16 @@ metadata:
   boundary against hostile code; `references/limits.md` names stronger
   tools (the user, 2026-11-18). Bind sources must be readable by the
   sandbox user (a root-only scratch folder is not).
+- `fast-agent` - drive chat models with fast-agent (`fast-agent-mcp`): config with `${VAR}` keys, function tools,
+  agent cards, providers (`generic` for any OpenAI-compatible endpoint), quirks, and `references/docs-map.md`
+  (every fast-agent.ai page, from its sitemap). `scripts/bwrap_env.py` is a bubblewrap execution environment for
+  the agent's shell and file tools (empty env + `--as-pid-1`, file-tool paths as argv, escaping symlinks removed,
+  default limits incl. 100 MB per file); `scripts/test_bwrap_env.py` is its 30 escape tests (run with uv and
+  fast-agent; `tests/test_fast_agent.py` runs them only with `FAST_AGENT_BWRAP_TESTS=1`). Reasoning models:
+  a model overlay with `profile:` (fast-agent >= 0.10.64) echoes `reasoning_content` and sends
+  `reasoning_effort`; `scripts/extra_models.py` + `scripts/fa.py` are the fallback for older versions. Tested
+  against fast-agent-mcp 0.10.78; baselines without the skill (Opus, Haiku, DeepSeek V4.1 Flash) all built bwrap
+  sandboxes that missed the `/proc` and symlink escapes, which is the skill's main value (2026-12-04).
 - `skillspector-install` - installs NVIDIA SkillSpector (the `skillspector`
   scanner, via `uv tool install`) and its upstream `skill-inspector` skill
   (via a pinned `npx skills@X add`) from one pinned tag, with
