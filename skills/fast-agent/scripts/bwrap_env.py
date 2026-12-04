@@ -98,11 +98,12 @@ class BwrapEnvironment:
         return p
 
     def _argv(self, inner_cwd: str, extra_env: dict[str, str] | None) -> list[str]:
-        a = [self._bwrap or "bwrap",
+        # nosec B108 - "/tmp" below is a tmpfs mount point inside the sandbox, not a host temp file
+        a = [self._bwrap or "bwrap",  # nosec B108
              "--ro-bind", "/usr", "/usr",
              "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
              "--symlink", "usr/lib64", "/lib64",
-             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+             "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",  # nosec B108
              "--bind", self.workdir, INNER_ROOT,
              "--unshare-all", "--as-pid-1", "--hostname", "sandbox", "--cap-drop", "ALL",
              "--die-with-parent", "--new-session", "--clearenv",

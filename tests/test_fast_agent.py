@@ -7,7 +7,7 @@ FAST_AGENT_BWRAP_TESTS=1). Run from the repo root: python3 -m unittest discover 
 import importlib.util
 import os
 import shutil
-import subprocess
+import subprocess  # nosec B404 - runs the opt-in escape tests with a fixed argv
 import sys
 import types
 import unittest
@@ -160,7 +160,8 @@ class OverlayExampleTest(unittest.TestCase):
                      "set FAST_AGENT_BWRAP_TESTS=1 with bwrap and uv installed to run the escape tests")
 class EscapeTestsIntegration(unittest.TestCase):
     def test_escape_tests_pass(self):
-        r = subprocess.run(["uv", "run", "-q", "--with", "fast-agent-mcp==0.10.78", "--python", "3.12", "python",
+        r = subprocess.run(["uv", "run",  # nosec B603 B607 - fixed argv, uv from PATH, no shell
+                            "-q", "--with", "fast-agent-mcp==0.10.78", "--python", "3.12", "python",
                             os.path.join(SCRIPTS, "test_bwrap_env.py")], capture_output=True, text=True, timeout=900)
         self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
 
